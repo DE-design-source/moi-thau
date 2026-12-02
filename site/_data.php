@@ -10,10 +10,13 @@ const STATUS = ['dang' => 'Đang mời thầu', 'sap' => 'Sắp mở thầu', 'd
 const PRICES = ['duoi-800tr' => ['Dưới 800 triệu', 0, 8e8], '800tr-2ty' => ['800 triệu – 2 tỷ', 8e8, 2e9],
                 '2-5ty' => ['2 – 5 tỷ', 2e9, 5e9], 'tren-5ty' => ['Trên 5 tỷ', 5e9, INF]];
 
+// Gốc API của Pro (env PRO_API để trỏ nơi khác).
+function pro_api(): string { return rtrim(getenv('PRO_API') ?: 'https://pro.dezon.vn/api/v1', '/'); }
+
 function bids(): array {
     static $list;
     if ($list !== null) return $list;
-    $src = getenv('BID_SOURCE') ?: 'https://dezon.tech/api/v1/public/bids';
+    $src = getenv('BID_SOURCE') ?: pro_api() . '/public/bids';
     $cache = sys_get_temp_dir() . '/vuathau-bids-' . md5($src) . '.json';
     if (!is_file($cache) || time() - filemtime($cache) >= BID_TTL) {
         $ctx = stream_context_create(['http' => ['timeout' => 8, 'header' => "User-Agent: bid.vuathau.com.vn\r\n"]]);
@@ -30,11 +33,13 @@ function bid(int $id): ?array {
     return null;
 }
 
-// Mở thầu từ đầu ngày openDate, đóng thầu hết ngày deadline (giờ Việt Nam).
+// Mở thầu từ đầu ngày openDate, đóng thầu hết ngày deadline (giờ Việt Nam);
+// closed = sale đã chuyển khách sang "Chọn thầu" / "Không chọn" ở tab Mời thầu của Pro.
 function opens_at(array $b): int { return empty($b['openDate']) ? 0 : strtotime($b['openDate'] . ' 00:00:00'); }
 function closes_at(array $b): int { return strtotime($b['deadline'] . ' 23:59:59'); }
 function status(array $b, ?int $now = null): string {
     $now ??= time();
+    if (!empty($b['closed'])) return 'dong';
     return opens_at($b) > $now ? 'sap' : (closes_at($b) > $now ? 'dang' : 'dong');
 }
 

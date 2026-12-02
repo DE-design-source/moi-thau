@@ -9,6 +9,7 @@ check(status($b, strtotime('2026-12-15 00:00:00')) === 'dang', 'từ đầu ngà
 check(status($b, strtotime('2027-03-22 23:59:00')) === 'dang', 'còn mở trong ngày đóng thầu');
 check(status($b, strtotime('2027-03-23 00:00:00')) === 'dong', 'đóng sau ngày đóng thầu');
 check(status(['deadline' => '2027-03-22', 'openDate' => ''], strtotime('2026-01-01')) === 'dang', 'không có ngày mở = đang mời');
+check(status($b + ['closed' => true], strtotime('2027-01-01')) === 'dong', 'sale đã chọn thầu = đóng');
 
 check(countdown(100, 100) === [0, 0, 0, 0], 'hết giờ');
 check(countdown(111 * 86400 + 2 * 3600 + 5 * 60 + 9, 0) === [111, 2, 5, 9], 'đếm ngược');

@@ -1,6 +1,6 @@
 # Spec: bid.vuathau.com.vn — Dự án mời thầu
 
-Trạng thái: **đã duyệt** (02/12/2026), đang làm. Cập nhật theo 2 trang UX/UI anh Hưng gửi cùng ngày
+Trạng thái: **đã duyệt** (02/12/2026); trang bid đã chạy ở https://bid.vuathau.com.vn, Pro chờ gộp PR #5. Cập nhật theo 2 trang UX/UI anh Hưng gửi cùng ngày
 (Claude Design: trang danh sách "Mời thầu" + trang chi tiết "Dự án mời thầu").
 
 ## Mục tiêu
@@ -27,55 +27,46 @@ Người dùng: (1) nhà thầu, không đăng nhập; (2) sale trong Pro, bật
 Thứ tự: `bid-pages` + `bid-join` làm trên **file JSON mẫu đúng hợp đồng API** (`site/_sample.json`),
 song song `pro-bid-publish`; nối thật khi Pro deploy xong; `bid-deploy` cuối.
 
-## Hợp đồng API (Pro → vuathau)
+## Hợp đồng API (Pro → bid)
 
-`GET https://dezon.tech/api/v1/public/bids` — không cần đăng nhập, chỉ khách hàng đang bật đăng, của công ty `ma = 'dezon'`.
-Bọc theo chuẩn Pro: `{"ok": true, "result": [ ... ]}`. Ngày dạng `yyyy-mm-dd`, không có thì `""`.
+Đợt 2 (02/12/2026, theo anh Hưng): nguồn là **tab "Mời thầu" có sẵn của Pro** (`pro.dezon.vn/kinh-doanh` → Mời thầu),
+tức các khách hàng sale đã gạt công tắc "Mời thầu" (`kdOptions.moiThau` của công ty Dezon). Không có công tắc đăng riêng.
+
+`GET https://pro.dezon.vn/api/v1/public/bids` — không cần đăng nhập. Bọc `{"ok": true, "result": [ ... ]}`. Ngày `yyyy-mm-dd`, không có thì `""`.
 
 ```json
 {
-  "id": 123,
-  "code": "VT-000123",
-  "slug": "thiet-ke-truong-cao-dang-co-dien-ha-noi",
-  "title": "Thiết kế Trường Cao đẳng Cơ Điện Hà Nội",
-  "customer": "Mr. Đồng Văn Ngọc",
-  "province": "Hà Nội",
-  "ward": "Phường Bắc Từ Liêm",
-  "projectType": "Trường học",
-  "stage": "Tư vấn",
-  "categories": ["Thiết kế"],
-  "scale": "5 tầng, 3.200 m²",
-  "valueVnd": 2600000000,
-  "publishedAt": "2026-12-01T09:00:00+07:00",
-  "openDate": "2026-12-01",
-  "deadline": "2027-03-22",
-  "startDate": "2027-05-01",
-  "finishDate": "",
-  "description": "1. Hiện trạng\n- …\n2. Nhu cầu\n- …",
-  "result": "",
-  "photos": [],
-  "files": []
+  "id": 134, "code": "VT-000134", "slug": "nha-pho-quang-huy",
+  "title": "Nhà phố – Quang Huy", "customer": "Quang Huy", "province": "Hà Nội", "ward": "Phường Hai Bà Trưng",
+  "projectType": "Nhà phố", "stage": "Báo giá", "bidStage": "Đã mời thầu", "closed": false,
+  "categories": ["Thiết kế kiến trúc"], "scale": "200 – 500 m²", "valueVnd": 1200000000,
+  "publishedAt": "2026-12-02T10:53:00+07:00", "openDate": "2026-12-02", "deadline": "2027-01-01",
+  "startDate": "", "finishDate": "", "description": "1. Hiện trạng\n- …", "result": "", "photos": [], "files": []
 }
 ```
 
-- Trạng thái tính ở vuathau: trước `openDate` = **Sắp mở thầu**; tới hết ngày `deadline` = **Đang mời thầu**; sau đó = **Đã đóng thầu**.
-- `photos` (`[{url, caption}]`) và `files` (`[{name}]`) để rỗng ở đợt này (xem Câu hỏi mở 3).
-- **Không bao giờ trả**: SĐT, email, địa chỉ chi tiết, ghi chú nội bộ, người phụ trách, file BOQ.
+- `title` = tiêu đề sale nhập, không có thì "Loại công trình – Tên khách". `publishedAt` = lúc gạt Mời thầu.
+- `openDate` mặc định ngày gạt; `deadline` mặc định **ngày gạt + 30 ngày**; sale sửa trong thẻ Mời thầu.
+- `closed = true` khi giai đoạn ở tab Mời thầu là **Chọn thầu** hoặc **Không chọn** → bid ghi "Đã đóng thầu", khoá tham gia.
+  Còn lại: trước `openDate` = Sắp mở thầu, tới hết ngày `deadline` = Đang mời thầu, sau đó = Đã đóng thầu.
+- **Không bao giờ trả**: SĐT, email, địa chỉ chi tiết, ghi chú nội bộ, concept, người phụ trách, file BOQ.
 
-## pro-bid-publish (dezon-pro)
+`POST https://pro.dezon.vn/api/v1/public/bids/{id}/registrations` — chỉ máy chủ bid gọi, header `X-Bid-Key` = `BID_SYNC_KEY`
+(cùng giá trị ở `.env` của Pro và `/opt/moi-thau/deploy/.env`; Pro để trống = tắt). Body `{name, phone, ref, source: "Vua Thầu"}`.
+Pro lưu vào bảng `sales_bid_registrations` và hiện trong thẻ "Mời thầu" của khách: "Nhà thầu đăng ký: 1. Tên · SĐT · Nguồn · thời gian".
 
-- Migration mới `0062_sales_leads_bid.sql` (số kế tiếp trên `origin/src_N`) thêm vào `sales_leads`:
-  `bid_published boolean not null default false`, `bid_title`, `bid_province`, `bid_ward`, `bid_description`, `bid_result`
-  (`text not null default ''`), `bid_open_date`, `bid_deadline`, `bid_start_date`, `bid_finish_date` (`date`),
-  `bid_published_at timestamptz`. Cập nhật `db-map.json`, `schema.sql`.
-- `PATCH /api/v1/sales/leads/:id` nhận thêm các khoá `bid*` tương ứng; bật đăng bắt buộc có tiêu đề, tỉnh/TP, hạn đóng thầu.
-- Route mới `GET /api/v1/public/bids` (không middleware đăng nhập, `NoScope` + lọc công ty Dezon + `bid_published = true`).
-- Giao diện: trang khách hàng thêm khối **"Đăng mời thầu (Vua Thầu)"** với các ô trên + link mở trang công khai khi đã bật.
+## pro-bid-publish (dezon-pro, PR #5 `feat/bid-public-api` → `src_N`)
+
+- Migration `0062`: 9 cột `bid_*` trên `sales_leads` (tiêu đề, tỉnh, phường, mô tả, kết quả, ngày mở / đóng / khởi công / hoàn công)
+  + bảng `sales_bid_registrations`.
+- Thẻ "Mời thầu" ở trang khách hàng: danh sách nhà thầu đăng ký + khối "Thông tin đăng trên Vua Thầu" (các ô trên) + link trang công khai.
+- Production đang chạy code N28 chưa có trên GitHub: người giữ N28 gộp PR vào `src_N` rồi deploy như thường lệ.
 
 ## bid-pages
 
 - Thư mục `site/` của repo này = DocumentRoot của `bid.vuathau.com.vn`. PHP thuần, không React, không thư viện mới.
-- `site/_data.php`: lấy JSON từ Pro, cache 5 phút, Pro lỗi thì dùng cache cũ. Env `BID_SOURCE` trỏ file JSON mẫu khi chạy thử.
+- `site/_data.php`: lấy JSON từ Pro (`PRO_API`, mặc định `https://pro.dezon.vn/api/v1`), cache 5 phút, Pro lỗi thì dùng cache cũ.
+  Env `BID_SOURCE` trỏ file JSON mẫu khi chạy thử.
 - **Danh sách `/`** (thiết kế A): hero gradient + breadcrumb + nút "+ Thêm dự án"; khung lọc nổi đè lên hero:
   Từ ngày / Đến ngày (ngày phát hành), Địa điểm, Hạng mục, Trạng thái, Giá trị gói thầu; "N dự án phù hợp" + Xoá bộ lọc;
   thẻ dự án (dải màu hạng mục + trạng thái, tên, địa điểm, giá trị, Phát hành / Kết thúc, nút Tham gia); 9 dự án / trang.
@@ -95,7 +86,10 @@ Bọc theo chuẩn Pro: `{"ok": true, "result": [ ... ]}`. Ngày dạng `yyyy-mm
   bỏ 2 ô tải file. `POST /api/add.php`.
 - Cả hai: card Lark vào `LARK_WEBHOOK` + email tới `MAIL_TO` (cả hai là env của container, không commit).
   Thành công khi ít nhất 1 kênh gửi được; cả 2 lỗi → báo gọi hotline.
-- Nhớ tên + SĐT nhà thầu trong localStorage để điền sẵn lần sau (thay cho nút "Đăng nhập" của thiết kế).
+- Card Lark theo mẫu nhóm "Đăng ký thầu" của Dezon (tiêu đề `[Đăng ký thầu] Tên — Gói thầu`, nhãn in đậm, **Nguồn: Vua Thầu**).
+- Tham gia thành công → ghi về Pro (`POST /public/bids/{id}/registrations`, khoá `BID_SYNC_KEY`); lỗi thì bỏ qua, ghi log.
+- **Đăng nhập** theo thiết kế: chỉ tên + SĐT, không mật khẩu, lưu trên trình duyệt; dùng để điền sẵn form tham gia.
+  Chưa đăng nhập: ô liên hệ khách ghi "Đăng nhập để xem"; đã đăng nhập: "Tham gia để xem"; đã tham gia: "Vua Thầu sẽ liên hệ".
 
 ## bid-deploy
 
@@ -103,7 +97,7 @@ Chạy chung container `vuathau-web` (repo `vua-thau`) trên server Dezon, cùng
 
 - Repo này clone ở `/opt/moi-thau`. `vua-thau/deploy/docker-compose.yml` mount `site/` thành `/var/www/bid` và
   `deploy/apache-bid.conf` thành vhost `bid.vuathau.com.vn` (rewrite `/du-an/…`, chặn file `_*`, chỉ nhận IP Cloudflare);
-  `LARK_WEBHOOK`, `MAIL_TO` đọc từ `/opt/moi-thau/deploy/.env` (không commit, mẫu ở `.env.example`).
+  `LARK_WEBHOOK`, `MAIL_TO`, `BID_SYNC_KEY` đọc từ `/opt/moi-thau/deploy/.env` (không commit, mẫu ở `.env.example`).
 - Cloudflare: bản ghi `A bid` (Proxied); Origin Rule có sẵn chuyển mọi request sang cổng 8443, không cần rule mới.
 - Cập nhật trang: `git -C /opt/moi-thau pull` (mount chỉ đọc, không cần khởi động lại).
   Sửa `apache-bid.conf` hoặc `.env`: `cd /opt/vuathau/deploy && docker compose up -d --force-recreate`.
@@ -123,8 +117,9 @@ go run ./cmd/migrate --url=<database THỬ>
 
 ## Kiểm thử
 
-- Go: API công khai chỉ trả dự án đã bật đăng, của Dezon, không lộ SĐT/email/địa chỉ/ghi chú; bật đăng thiếu trường bắt buộc → lỗi.
-- PHP: `site/_check.php` (assert thuần): trạng thái theo ngày, đếm ngược, định dạng giá trị, bỏ dấu, mô tả, đọc JSON mẫu.
+- Go: API công khai chỉ trả khách trong tab Mời thầu của Dezon, không lộ SĐT/email/địa chỉ/ghi chú; mặc định tiêu đề / ngày;
+  `closed` theo giai đoạn; POST đăng ký: sai / thiếu khoá → 403, khách ngoài tab Mời thầu → 404.
+- PHP: `site/_check.php` (assert thuần): trạng thái theo ngày + `closed`, đếm ngược, định dạng giá trị, mô tả, lọc lark_md, đọc JSON mẫu.
 - Trình duyệt: chạy local với JSON mẫu, xem 375px và 1280px, gửi thử 2 form (Lark trỏ webhook giả).
 
 ## Ranh giới
@@ -136,18 +131,18 @@ go run ./cmd/migrate --url=<database THỬ>
 
 ## Tiêu chí xong
 
-1. Sale bật "Đăng mời thầu" cho 1 khách hàng trong Pro → tối đa 5 phút sau dự án hiện ở `bid.vuathau.com.vn`; tắt → biến mất.
-2. `curl https://dezon.tech/api/v1/public/bids` không chứa SĐT, email, địa chỉ chi tiết, ghi chú.
+1. Sale gạt "Mời thầu" cho 1 khách hàng trong Pro → tối đa 5 phút sau dự án hiện ở `bid.vuathau.com.vn`; tắt → biến mất.
+2. `curl https://pro.dezon.vn/api/v1/public/bids` không chứa SĐT, email, địa chỉ chi tiết, ghi chú.
+6. Nhà thầu tham gia → hiện trong thẻ "Mời thầu" của khách trong Pro.
 3. 2 trang đúng bố cục thiết kế A/B; đếm ngược đúng; ngoài thời gian mời thầu thì khoá nút tham gia.
 4. Gửi form tham gia / thêm dự án → email + card Lark trong vài giây.
 5. 375px không cuộn ngang; lọc danh sách chạy được khi tắt JS.
 
 ## Khác với thiết kế (có chủ ý)
 
-1. **SĐT / Email / Google Maps của khách**: thiết kế mở ra ngay trên trang sau khi nhà thầu bấm tham gia. Làm vậy thì số thật
-   phải nằm sẵn trong trang/API, ai xem mã nguồn cũng lấy được, và sale mất vai trò kết nối. Bản này giữ ẩn:
-   sau khi tham gia, các ô đó ghi "Đã gửi yêu cầu, Vua Thầu sẽ liên hệ".
-2. **Đăng nhập**: thiết kế chỉ lưu tên + SĐT trong trình duyệt, không có tài khoản thật → bỏ nút, chỉ nhớ để điền sẵn form.
+1. **SĐT / Email / Google Maps của khách**: thiết kế mở ra sau khi nhà thầu tham gia; anh Hưng chốt (02/12) **giữ ẩn, sale kết nối**:
+   số thật không bao giờ nằm trong trang/API công khai.
+2. **Đăng nhập**: làm theo thiết kế nhưng không có tài khoản phía máy chủ (chỉ lưu trên trình duyệt).
 3. **Lọc giá trị**: dùng ô chọn khoảng giá có sẵn (Dưới 800 triệu / 800 triệu – 2 tỷ / 2 – 5 tỷ / Trên 5 tỷ), không có ô nhập tự do.
 4. **Khu vực (Miền Bắc/Trung/Nam)** dưới Tỉnh/TP: bỏ.
 
@@ -157,4 +152,4 @@ go run ./cmd/migrate --url=<database THỬ>
 2. **Footer** thiết kế có 12 link (Mẫu thiết kế, Blog, Pháp lý…) chưa có trang đích → chỉ giữ logo, hotline, link về vuathau.com.vn.
 3. **Hình ảnh / tệp đính kèm** từ Pro: ảnh khách gửi có thể lẫn giấy tờ cá nhân → đợt này để trống, đợt sau thêm ô chọn
    "ảnh công khai" trong Pro.
-4. Lượt tham gia có cần ghi ngược vào Pro (lịch sử chăm sóc của khách hàng) không? → mặc định **không**, chỉ email + Lark.
+4. Lượt tham gia ghi ngược vào thẻ "Mời thầu" của khách trong Pro (đợt 2, đã chốt).

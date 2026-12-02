@@ -11,6 +11,8 @@
 "ward": "Phường Bắc Từ Liêm",
 "projectType": "Trường học",
 "stage": "Tư vấn",
+"bidStage": "Đã mời thầu",
+"closed": false,
 "categories": [
 "Thiết kế"
 ],
@@ -36,6 +38,8 @@
 "ward": "Phường Hai Bà Trưng",
 "projectType": "Nhà phố",
 "stage": "Báo giá",
+"bidStage": "Đã mời thầu",
+"closed": false,
 "categories": [
 "Thiết kế kiến trúc",
 "Thiết kế nội thất"
@@ -62,6 +66,8 @@
 "ward": "Phường Tân Hưng",
 "projectType": "Nhà phố",
 "stage": "Đàm phán",
+"bidStage": "Đã mời thầu",
+"closed": false,
 "categories": [
 "Thi công"
 ],
@@ -87,6 +93,8 @@
 "ward": "Xã Phụng Công",
 "projectType": "Biệt thự",
 "stage": "Tư vấn",
+"bidStage": "Đã mời thầu",
+"closed": false,
 "categories": [
 "Thiết kế thi công trọn gói"
 ],
@@ -112,6 +120,8 @@
 "ward": "Phường Hải Châu",
 "projectType": "Phòng khám",
 "stage": "Đàm phán",
+"bidStage": "Đã mời thầu",
+"closed": false,
 "categories": [
 "Thi công"
 ],
@@ -137,6 +147,8 @@
 "ward": "Phường B'Lao",
 "projectType": "Khách sạn",
 "stage": "Tiếp cận",
+"bidStage": "Đã mời thầu",
+"closed": false,
 "categories": [
 "Thiết kế"
 ],
@@ -162,6 +174,8 @@
 "ward": "Phường Nha Trang",
 "projectType": "Khách sạn",
 "stage": "Báo giá",
+"bidStage": "Đã mời thầu",
+"closed": false,
 "categories": [
 "Cung cấp thiết bị"
 ],
@@ -187,6 +201,8 @@
 "ward": "Phường Đức Nhuận",
 "projectType": "Căn hộ",
 "stage": "Báo giá",
+"bidStage": "Đã mời thầu",
+"closed": false,
 "categories": [
 "Thi công"
 ],
@@ -212,6 +228,8 @@
 "ward": "Phường Bình Lợi Trung",
 "projectType": "Nhà phố",
 "stage": "Tư vấn",
+"bidStage": "Đã mời thầu",
+"closed": false,
 "categories": [
 "Nhà phố"
 ],
@@ -237,6 +255,8 @@
 "ward": "Phường Ninh Kiều",
 "projectType": "Nhà phố",
 "stage": "Tư vấn",
+"bidStage": "Đã mời thầu",
+"closed": false,
 "categories": [
 "Thi công"
 ],
@@ -262,6 +282,8 @@
 "ward": "Xã Đức Hòa",
 "projectType": "Nhà vườn",
 "stage": "Chốt hợp đồng",
+"bidStage": "Chọn thầu",
+"closed": true,
 "categories": [
 "Thiết kế thi công trọn gói"
 ],

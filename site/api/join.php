@@ -1,5 +1,6 @@
 <?php
-// Nhà thầu bấm "Tham gia gói thầu" trên trang chi tiết -> nhóm Lark "Đăng ký thầu" + email.
+// Nhà thầu bấm "Tham gia gói thầu" trên trang chi tiết -> nhóm Lark "Đăng ký thầu" + email,
+// rồi ghi vào thẻ "Mời thầu" của khách hàng trong Pro (danh sách "Nhà thầu đăng ký").
 require __DIR__ . '/_notify.php';
 
 $f = input();
@@ -20,4 +21,16 @@ notify("[Đăng ký thầu] $name — {$b['title']}", 'Có nhà thầu/NCC đăn
     'Mã dự án' => $b['code'] ?? '',
     'Mã hồ sơ' => $ref,
 ], $url, 'blue');
+pro_register((int)$b['id'], $name, $phone, $ref);
 echo json_encode(['ok' => true, 'ref' => $ref]);
+
+// POST /public/bids/:id/registrations của Pro (khoá BID_SYNC_KEY, env). Lỗi thì bỏ qua: Lark + email đã có đủ thông tin.
+function pro_register(int $id, string $name, string $phone, string $ref): void {
+    $key = getenv('BID_SYNC_KEY');
+    if (!$key) return;
+    $ctx = stream_context_create(['http' => ['method' => 'POST', 'timeout' => 5, 'ignore_errors' => true,
+        'header' => "Content-Type: application/json\r\nX-Bid-Key: $key\r\n",
+        'content' => json_encode(['name' => $name, 'phone' => $phone, 'ref' => $ref, 'source' => 'Vua Thầu'], JSON_UNESCAPED_UNICODE)]]);
+    $r = @file_get_contents(pro_api() . "/public/bids/$id/registrations", false, $ctx);
+    if ($r === false || !str_contains($http_response_header[0] ?? '', ' 200')) error_log("pro_register $id $ref: " . ($http_response_header[0] ?? 'no response'));
+}
