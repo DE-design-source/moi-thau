@@ -22,7 +22,7 @@ Người dùng: (1) nhà thầu, không đăng nhập; (2) sale trong Pro, bật
 | `pro-bid-publish` | Thêm trường mời thầu vào khách hàng + ô nhập trong form Pro + API công khai chỉ đọc | dezon-pro | — |
 | `bid-pages` | 2 trang PHP render phía server: danh sách `/` và chi tiết `/du-an/{id}-{slug}/` | moi-thau | hợp đồng API bên dưới |
 | `bid-join` | Popup tham gia gói thầu + drawer "Thêm dự án" → `api/join.php`, `api/add.php` → email + Lark | moi-thau | `bid-pages` |
-| `bid-deploy` | VirtualHost `bid.vuathau.com.vn` trong container vuathau-web + DNS/Origin Rule Cloudflare | vua-thau (deploy) | — |
+| `bid-deploy` | Container `moi-thau-web` (cổng 8444) + DNS/Origin Rule Cloudflare | moi-thau | — |
 
 Thứ tự: `bid-pages` + `bid-join` làm trên **file JSON mẫu đúng hợp đồng API** (`site/_sample.json`),
 song song `pro-bid-publish`; nối thật khi Pro deploy xong; `bid-deploy` cuối.
@@ -99,15 +99,13 @@ Bọc theo chuẩn Pro: `{"ok": true, "result": [ ... ]}`. Ngày dạng `yyyy-mm
 
 ## bid-deploy
 
-Chạy chung container `vuathau-web` (PHP 8.3 + Apache + msmtp, chỉ nhận IP Cloudflare) trên server Dezon, như vuathau.com.vn
-(chi tiết server trong `DEPLOY.md` của repo `vua-thau`, không ghi vào repo công khai này):
+Container riêng `moi-thau-web` trên server Dezon (`deploy/docker-compose.yml`), không đụng vuathau.com.vn:
 
-- Clone repo này vào `/opt/moi-thau`; `docker-compose.yml` của vua-thau mount thêm `/opt/moi-thau/site:/var/www/bid:ro`
-  và truyền `LARK_WEBHOOK`, `MAIL_TO` từ `deploy/.env` (gitignore).
-- `apache.conf` của vua-thau: thêm VirtualHost `bid.vuathau.com.vn` (DocumentRoot `/var/www/bid`,
-  `RewriteRule ^/du-an/(\d+)-?([a-z0-9-]*)/?$ /du-an.php?id=$1&slug=$2 [PT,QSA]`, `<FilesMatch "^_"> Require all denied`).
-- Cloudflare: bản ghi `A bid` trỏ cùng origin với `vuathau.com.vn` (Proxied) + thêm `bid.vuathau.com.vn` vào Origin Rule cổng 8443.
-- Cập nhật trang: `git -C /opt/moi-thau pull` (mount chỉ đọc, không cần khởi động lại).
+- Dùng lại image `vuathau-web` (PHP 8.3 + Apache + msmtp) và `msmtprc` của nó; `deploy/apache.conf` thay cấu hình của image
+  (ServerName bid, rewrite `/du-an/…`, chặn file `_*`, chỉ nhận IP Cloudflare).
+- Repo clone ở `/opt/moi-thau`; `deploy/.env` (không commit) chứa `LARK_WEBHOOK`, `MAIL_TO`.
+- Cloudflare: bản ghi `A bid` trỏ cùng origin với `vuathau.com.vn` (Proxied) + Origin Rule `bid.vuathau.com.vn` → cổng **8444**.
+- Cập nhật trang: `git -C /opt/moi-thau pull` (site/ được mount, không cần khởi động lại).
 
 ## Lệnh
 
