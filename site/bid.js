@@ -4,6 +4,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const store = {
   get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
   set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  del: k => { try { localStorage.removeItem(k); } catch {} },
 };
 
 $$('[data-open]').forEach(b => b.addEventListener('click', () => document.getElementById(b.dataset.open)?.showModal()));
@@ -36,7 +37,7 @@ $$('form[data-endpoint]').forEach(form => {
       });
       const j = await r.json().catch(() => ({}));
       if (!j.ok) throw new Error(j.error || '');
-      if (remember) store.set('vt-contractor', {name: field('name').value, phone: field('phone').value});
+      if (remember) { store.set('vt-contractor', {name: field('name').value, phone: field('phone').value}); paintUser(); }
       done.querySelector('[data-ref]').textContent = j.ref;
       form.hidden = true;
       done.hidden = false;
@@ -50,3 +51,41 @@ $$('form[data-endpoint]').forEach(form => {
     }
   });
 });
+
+// Đăng nhập theo bản thiết kế: chỉ tên + SĐT, không mật khẩu, lưu trên máy người xem để điền sẵn form tham gia.
+// <html data-logged> bật/tắt các phần [data-guest] / [data-member] (bid.css).
+function paintUser() {
+  const u = store.get('vt-contractor');
+  document.documentElement.toggleAttribute('data-logged', !!u);
+  $$('[data-user-name]').forEach(e => { e.textContent = u?.name || ''; });
+  $$('[data-user-phone]').forEach(e => { e.textContent = u?.phone || ''; });
+  $$('[data-user-initial]').forEach(e => { e.textContent = u ? u.name.trim().split(/\s+/).pop()[0].toUpperCase() : ''; });
+  $$('form[data-remember]').forEach(f => ['name', 'phone'].forEach(k => {
+    const el = f.elements.namedItem(k);
+    if (u && el && !el.value) el.value = u[k] || '';
+  }));
+}
+paintUser();
+
+$$('form[data-login]').forEach(form => {
+  const err = form.querySelector('.err');
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const name = form.elements.namedItem('name').value.trim();
+    const digits = form.elements.namedItem('phone').value.replace(/\D/g, '');
+    const msg = name.length < 2 ? 'Vui lòng nhập tên công ty / cá nhân.'
+      : !/^0\d{9}$/.test(digits) ? 'Số điện thoại không hợp lệ (10 số, bắt đầu bằng 0).' : '';
+    err.textContent = msg;
+    err.hidden = !msg;
+    if (msg) return;
+    store.set('vt-contractor', {name, phone: digits.replace(/(\d{4})(\d{3})(\d{3})/, '$1 $2 $3')});
+    form.reset();
+    form.closest('dialog').close();
+    paintUser();
+  });
+});
+$$('[data-logout]').forEach(b => b.addEventListener('click', () => {
+  store.del('vt-contractor');
+  b.closest('details').open = false;
+  paintUser();
+}));

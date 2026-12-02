@@ -1,6 +1,6 @@
 <?php
 // Tự kiểm phần logic thuần: php site/_check.php (in "ok" hoặc dừng ở dòng sai).
-require __DIR__ . '/_data.php';
+require __DIR__ . '/api/_notify.php'; // kéo theo _lib.php + _data.php
 function check(bool $ok, string $what): void { if (!$ok) { fwrite(STDERR, "SAI: $what\n"); exit(1); } }
 
 $b = ['id' => 7, 'slug' => 'nha-pho', 'openDate' => '2026-12-15', 'deadline' => '2027-03-22'];
@@ -24,4 +24,5 @@ check(desc_html("- a\n\n- b") === '<ul><li>a</li></ul><ul><li>b</li></ul>', 'dò
 putenv('BID_SOURCE=' . __DIR__ . '/_sample.json');
 check(count(bids()) === 11 && bid(123)['title'] === 'Thiết kế Trường Cao đẳng Cơ Điện Hà Nội', 'đọc JSON mẫu');
 check(bid(999) === null, 'id không có');
+check(md("Ryan <at id=all></at> [x](http://e) **b** `c`") === "Ryan at id=all/at x(http://e) b c", "lọc lark_md");
 echo "ok\n";

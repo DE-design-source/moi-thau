@@ -25,7 +25,11 @@ $photos = $b['photos'] ?? [];
 $files = $b['files'] ?? [];
 $canJoin = $st === 'dang';
 $join = $canJoin ? '<button class="ask" type="button" data-open="join">Tham gia để xem' . ICON_NEXT . '</button>' : '<span class="na">Đã đóng thầu</span>';
-$hidden = fn() => '<span data-hidden>' . $join . '</span><span class="sent-note" data-joined hidden>Đã gửi yêu cầu · Vua Thầu sẽ liên hệ</span>';
+// Liên hệ khách hàng không bao giờ ra trang (xem SPEC.md): chưa đăng nhập -> "Đăng nhập để xem", đã đăng nhập -> "Tham gia để xem",
+// đã tham gia -> ghi chú Vua Thầu sẽ liên hệ.
+$hidden = fn() => ($canJoin ? '<span data-guest><button class="ask" type="button" data-open="login">Đăng nhập để xem' . ICON_NEXT . '</button></span>'
+        . '<span data-member data-hidden>' . $join . '</span>' : $join)
+    . '<span class="sent-note" data-joined hidden>Đã gửi yêu cầu · Vua Thầu sẽ liên hệ</span>';
 $joinBtn = fn($cls) => $canJoin
     ? '<button class="btn btn-gold ' . $cls . '" type="button" data-open="join">Tham gia gói thầu →</button>'
     : '<button class="btn btn-gold ' . $cls . '" type="button" disabled>' . STATUS[$st] . '</button>';
@@ -47,7 +51,7 @@ page_head($b['title'] . ' | Dự án mời thầu | Vua Thầu',
       <div class="d-hero-text">
         <div class="d-kicker"><span class="gold"><?= h(bid_cat($b)) ?></span><span class="sep"></span><span><?= status_dot($st) ?></span></div>
         <h1><?= h($b['title']) ?></h1>
-        <span class="d-city"><?= h($b['province'] ?? '') ?></span>
+        <span class="d-city"><?= h(implode(' · ', array_filter([($b['code'] ?? '') ? 'Mã dự án ' . $b['code'] : '', $b['province'] ?? '']))) ?></span>
       </div>
       <div class="d-clock" data-id="<?= (int)$b['id'] ?>">
         <div class="d-clock-hd">

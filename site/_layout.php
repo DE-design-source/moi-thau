@@ -20,11 +20,12 @@ function page_head(string $title, string $desc, string $path): void { ?>
 <meta property="og:description" content="<?= h($desc) ?>">
 <meta property="og:url" content="<?= h(SITE . $path) ?>">
 <meta property="og:image" content="<?= SITE ?>/logo.png">
-<link rel="icon" href="/logo.png">
+<link rel="icon" href="/favicon.png" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="/bid.css?v=3">
+<link rel="stylesheet" href="/bid.css?v=4">
 </head>
 <body>
 <header class="hd">
@@ -35,6 +36,14 @@ function page_head(string $title, string $desc, string $path): void { ?>
       <a href="/" aria-current="page">Mời thầu</a>
     </nav>
     <a class="hd-tel" href="<?= tel() ?>" aria-label="Gọi hotline <?= HOTLINE ?>"><?= ICON_PHONE ?><span><?= HOTLINE ?></span></a>
+    <button class="hd-btn" type="button" data-open="login" data-guest>Đăng nhập</button>
+    <details class="hd-user" data-member>
+      <summary><span class="ava" data-user-initial></span><span class="hd-user-name" data-user-name></span><span class="caret">▼</span></summary>
+      <div class="hd-user-menu">
+        <div><b data-user-name></b><span data-user-phone></span></div>
+        <button type="button" data-logout>Đăng xuất</button>
+      </div>
+    </details>
   </div>
 </header>
 <main>
@@ -62,7 +71,20 @@ function page_foot(): void { ?>
   </div>
   <div class="wrap ft-copy">© <?= date('Y') ?> Vua Thầu. All rights reserved.</div>
 </footer>
-<script src="/bid.js?v=3" defer></script>
+<dialog id="login" class="modal" aria-labelledby="login-title">
+  <div class="modal-hd modal-hd-navy">
+    <div><img src="/logo.png" alt="Vua Thầu" width="96" height="32"><h2 id="login-title">Đăng nhập</h2><p>Nhập tên và số điện thoại để tiếp tục</p></div>
+    <button class="x" type="button" data-close aria-label="Đóng">✕</button>
+  </div>
+  <form class="modal-body" data-login novalidate>
+    <label>Tên công ty / cá nhân *<input name="name" required minlength="2" maxlength="150" placeholder="Công ty TNHH..." autocomplete="organization"></label>
+    <label>Số điện thoại *<input name="phone" type="tel" required placeholder="09xx xxx xxx" autocomplete="tel" inputmode="numeric"></label>
+    <p class="err" role="alert" hidden></p>
+    <button class="btn btn-navy btn-block btn-lg" type="submit">Đăng nhập</button>
+    <p class="fine">Chưa cần mật khẩu. Lần đầu đăng nhập sẽ tự tạo tài khoản.</p>
+  </form>
+</dialog>
+<script src="/bid.js?v=4" defer></script>
 </body>
 </html>
 <?php }

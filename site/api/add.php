@@ -10,23 +10,22 @@ if (mb_strlen($name) < 2 || !$phone) fail(422, 'Vui lòng nhập tên khách hà
 if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) fail(422, 'Email chưa hợp lệ.');
 
 $date = fn($k) => preg_match('/^\d{4}-\d{2}-\d{2}$/', $f[$k] ?? '') ? date('d/m/Y', strtotime($f[$k])) : '';
+$pair = fn(string ...$v) => array_filter($v) ? implode(' / ', array_map(fn($x) => $x ?: '—', $v)) : '';
+$project = field($f, 'project');
 $ref = ref('VT-DA-');
-$rows = [
-    "Mã yêu cầu: $ref",
-    "Khách hàng / Chủ đầu tư: $name",
-    "Số điện thoại: $phone",
-    'Email: ' . $email,
-    'Tên dự án: ' . field($f, 'project'),
-    'Loại hình: ' . field($f, 'type', 60),
-    'Giá trị dự án: ' . field($f, 'value', 60),
-    'Tỉnh / thành phố: ' . field($f, 'province', 60),
-    'Hạng mục mời thầu: ' . field($f, 'category', 60),
-    'DT khuôn viên / xây dựng / tổng sàn (m²): ' . implode(' / ', array_map(fn($k) => field($f, $k, 12) ?: '—', ['land', 'build', 'floor_area'])),
-    'Số tầng: ' . field($f, 'floors', 6),
-    'Khởi công / hoàn công: ' . ($date('start') ?: '—') . ' / ' . ($date('finish') ?: '—'),
-    'Mở thầu / đóng thầu: ' . ($date('open') ?: '—') . ' / ' . ($date('close') ?: '—'),
-];
-// Bỏ dòng trống cho card gọn.
-$rows = array_values(array_filter($rows, fn($r) => !preg_match('/: (—( \/ —)*)?$/u', $r)));
-notify('Dự án mời thầu mới: ' . (field($f, 'project') ?: $name), $rows, '', $email);
+notify("[Dự án mời thầu mới] " . ($project ?: $name), 'Có chủ đầu tư gửi dự án mời thầu:', [
+    'Khách hàng' => $name,
+    'Email' => $email,
+    'Điện thoại' => $phone,
+    'Tên dự án' => $project,
+    'Loại hình' => field($f, 'type', 60),
+    'Giá trị dự án' => field($f, 'value', 60),
+    'Tỉnh / thành phố' => field($f, 'province', 60),
+    'Hạng mục mời thầu' => field($f, 'category', 60),
+    'DT khuôn viên / xây dựng / tổng sàn (m²)' => $pair(field($f, 'land', 12), field($f, 'build', 12), field($f, 'floor_area', 12)),
+    'Số tầng' => field($f, 'floors', 6),
+    'Khởi công / hoàn công' => $pair($date('start'), $date('finish')),
+    'Mở thầu / đóng thầu' => $pair($date('open'), $date('close')),
+    'Mã yêu cầu' => $ref,
+], '', 'orange', $email);
 echo json_encode(['ok' => true, 'ref' => $ref]);

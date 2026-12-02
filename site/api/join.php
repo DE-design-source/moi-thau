@@ -1,5 +1,5 @@
 <?php
-// Nhà thầu bấm "Tham gia gói thầu" trên trang chi tiết.
+// Nhà thầu bấm "Tham gia gói thầu" trên trang chi tiết -> nhóm Lark "Đăng ký thầu" + email.
 require __DIR__ . '/_notify.php';
 
 $f = input();
@@ -12,10 +12,12 @@ $phone = phone($f);
 if (mb_strlen($name) < 2 || !$phone) fail(422, 'Vui lòng nhập tên nhà thầu và số điện thoại hợp lệ (10 số, bắt đầu bằng 0).');
 
 $ref = ref('VT-BID-');
-notify("Nhà thầu tham gia: {$b['title']}", [
-    "Mã hồ sơ: $ref",
-    "Dự án: {$b['title']} ({$b['code']})",
-    "Nhà thầu: $name",
-    "Số điện thoại: $phone",
-], SITE . bid_url($b));
+$url = SITE . bid_url($b);
+notify("[Đăng ký thầu] $name — {$b['title']}", 'Có nhà thầu/NCC đăng ký tham gia gói thầu:', [
+    'Tên' => $name,
+    'Điện thoại' => $phone,
+    'Gói thầu' => [$b['title'], $url],
+    'Mã dự án' => $b['code'] ?? '',
+    'Mã hồ sơ' => $ref,
+], $url, 'blue');
 echo json_encode(['ok' => true, 'ref' => $ref]);
