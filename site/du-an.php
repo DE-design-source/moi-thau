@@ -176,6 +176,7 @@ page_head($b['title'] . ' | Dự án mời thầu | Vua Thầu',
     <span class="modal-sub">Thông tin nhà thầu</span>
     <input type="hidden" name="id" value="<?= (int)$b['id'] ?>">
     <label>Tên nhà thầu / nhà cung cấp *<input name="name" required minlength="2" maxlength="150" autocomplete="organization"></label>
+    <label>Email<input name="email" type="email" maxlength="120" placeholder="email@congty.vn" autocomplete="email"></label>
     <label>Số điện thoại *<input name="phone" type="tel" required pattern="[0-9 .+]{10,16}" placeholder="09xx xxx xxx" autocomplete="tel" inputmode="tel"></label>
     <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
     <p class="err" role="alert" hidden></p>

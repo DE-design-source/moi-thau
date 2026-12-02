@@ -10,17 +10,20 @@ if (status($b) !== 'dang') fail(410, 'Gói thầu này hiện không nhận đă
 
 $name = field($f, 'name', 150);
 $phone = phone($f);
+$email = field($f, 'email', 120);
 if (mb_strlen($name) < 2 || !$phone) fail(422, 'Vui lòng nhập tên nhà thầu và số điện thoại hợp lệ (10 số, bắt đầu bằng 0).');
+if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) fail(422, 'Email chưa hợp lệ.');
 
 $ref = ref('VT-BID-');
 $url = SITE . bid_url($b);
 notify("[Đăng ký thầu] $name — {$b['title']}", 'Có nhà thầu/NCC đăng ký tham gia gói thầu:', [
     'Tên' => $name,
+    'Email' => $email,
     'Điện thoại' => $phone,
     'Gói thầu' => [$b['title'], $url],
     'Mã dự án' => $b['code'] ?? '',
     'Mã hồ sơ' => $ref,
-], $url, 'blue');
+], $url, 'blue', $email);
 pro_register((int)$b['id'], $name, $phone, $ref);
 echo json_encode(['ok' => true, 'ref' => $ref]);
 

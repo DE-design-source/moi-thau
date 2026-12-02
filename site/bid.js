@@ -20,7 +20,7 @@ $$('form[data-endpoint]').forEach(form => {
   const remember = form.hasAttribute('data-remember');
   // Nhớ tên + SĐT nhà thầu trên máy này để điền sẵn lần sau (bản thiết kế dùng nút "Đăng nhập" cho việc này).
   const me = remember && store.get('vt-contractor');
-  if (me) ['name', 'phone'].forEach(k => { if (!field(k).value) field(k).value = me[k] || ''; });
+  if (me) ['name', 'phone', 'email'].forEach(k => { if (field(k) && !field(k).value) field(k).value = me[k] || ''; });
 
   dlg.addEventListener('close', () => { if (!done.hidden) { done.hidden = true; form.hidden = false; } });
   form.addEventListener('submit', async e => {
@@ -37,7 +37,10 @@ $$('form[data-endpoint]').forEach(form => {
       });
       const j = await r.json().catch(() => ({}));
       if (!j.ok) throw new Error(j.error || '');
-      if (remember) { store.set('vt-contractor', {name: field('name').value, phone: field('phone').value}); paintUser(); }
+      if (remember) {
+        store.set('vt-contractor', {name: field('name').value, phone: field('phone').value, email: field('email') ? field('email').value : ''});
+        paintUser();
+      }
       done.querySelector('[data-ref]').textContent = j.ref;
       form.hidden = true;
       done.hidden = false;
@@ -60,7 +63,7 @@ function paintUser() {
   $$('[data-user-name]').forEach(e => { e.textContent = u?.name || ''; });
   $$('[data-user-phone]').forEach(e => { e.textContent = u?.phone || ''; });
   $$('[data-user-initial]').forEach(e => { e.textContent = u ? u.name.trim().split(/\s+/).pop()[0].toUpperCase() : ''; });
-  $$('form[data-remember]').forEach(f => ['name', 'phone'].forEach(k => {
+  $$('form[data-remember]').forEach(f => ['name', 'phone', 'email'].forEach(k => {
     const el = f.elements.namedItem(k);
     if (u && el && !el.value) el.value = u[k] || '';
   }));
