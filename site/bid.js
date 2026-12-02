@@ -31,7 +31,7 @@ $$('form[data-endpoint]').forEach(form => {
   const remember = form.hasAttribute('data-remember');
   // Nhớ tên + SĐT nhà thầu trên máy này để điền sẵn lần sau (bản thiết kế dùng nút "Đăng nhập" cho việc này).
   const me = remember && store.get('vt-contractor');
-  if (me) ['name', 'phone', 'email'].forEach(k => { if (field(k) && !field(k).value) field(k).value = me[k] || ''; });
+  if (me) ['name', 'phone'].forEach(k => { if (field(k) && !field(k).value) field(k).value = me[k] || ''; });
 
   dlg.addEventListener('close', () => { if (!done.hidden) { done.hidden = true; form.hidden = false; } });
   form.addEventListener('submit', async e => {
@@ -49,7 +49,7 @@ $$('form[data-endpoint]').forEach(form => {
       const j = await r.json().catch(() => ({}));
       if (!j.ok) throw new Error(j.error || '');
       if (remember) {
-        store.set('vt-contractor', {name: field('name').value, phone: field('phone').value, email: field('email') ? field('email').value : ''});
+        store.set('vt-contractor', {name: field('name').value, phone: field('phone').value});
         paintUser();
       }
       done.querySelector('[data-ref]').textContent = j.ref;
@@ -68,14 +68,14 @@ $$('form[data-endpoint]').forEach(form => {
 
 // Đăng nhập theo bản thiết kế: chỉ tên + SĐT, không mật khẩu, lưu trên máy người xem để điền sẵn form tham gia.
 // <html data-logged> bật/tắt các phần [data-guest] / [data-member] (bid.css).
-// force (vừa đăng nhập / đăng xuất): ghi đè ô tên, SĐT, email của form tham gia bằng tài khoản hiện tại.
+// force (vừa đăng nhập / đăng xuất): ghi đè ô tên, SĐT của form tham gia bằng tài khoản hiện tại.
 function paintUser(force = false) {
   const u = store.get('vt-contractor');
   document.documentElement.toggleAttribute('data-logged', !!u);
   $$('[data-user-name]').forEach(e => { e.textContent = u?.name || ''; });
   $$('[data-user-phone]').forEach(e => { e.textContent = u?.phone || ''; });
   $$('[data-user-initial]').forEach(e => { e.textContent = u ? u.name.trim().split(/\s+/).pop()[0].toUpperCase() : ''; });
-  $$('form[data-remember]').forEach(f => ['name', 'phone', 'email'].forEach(k => {
+  $$('form[data-remember]').forEach(f => ['name', 'phone'].forEach(k => {
     const el = f.elements.namedItem(k);
     if (el && (force || (u && !el.value))) el.value = u?.[k] || '';
   }));

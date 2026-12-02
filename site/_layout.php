@@ -84,7 +84,7 @@ function page_foot(): void { ?>
     <p class="fine">Chưa cần mật khẩu. Lần đầu đăng nhập sẽ tự tạo tài khoản.</p>
   </form>
 </dialog>
-<script src="/bid.js?v=6" defer></script>
+<script src="/bid.js?v=7" defer></script>
 </body>
 </html>
 <?php }
