@@ -97,7 +97,7 @@ function bid_card(array $b): void {
 <a class="card<?= $st === 'dong' ? ' card-closed' : '' ?>" href="<?= h(bid_url($b)) ?>">
   <div class="card-band"><span><?= h(bid_cat($b)) ?></span><span class="card-st"><?= status_dot($st) ?></span></div>
   <h2 class="card-title"><?= h($b['title']) ?></h2>
-  <div class="card-meta"><span>📍 <?= h($b['province'] ?? '') ?></span><span>Giá trị: <strong><?= h(value_short($b['valueVnd'] ?? 0)) ?></strong></span></div>
+  <div class="card-meta"><?php if (!empty($b['province'])): ?><span>📍 <?= h($b['province']) ?></span><?php endif ?><span>Giá trị: <strong><?= h(value_short($b['valueVnd'] ?? 0)) ?></strong></span></div>
   <div class="card-dates">
     <div><span>Phát hành</span><b><?= h(vn_date(substr($b['publishedAt'] ?? '', 0, 10)) ?: '—') ?></b></div>
     <div><span>Kết thúc</span><b><?= h(vn_date($b['deadline'])) ?></b></div>
