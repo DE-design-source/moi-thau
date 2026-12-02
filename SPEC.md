@@ -22,7 +22,7 @@ Người dùng: (1) nhà thầu, không đăng nhập; (2) sale trong Pro, bật
 | `pro-bid-publish` | Thêm trường mời thầu vào khách hàng + ô nhập trong form Pro + API công khai chỉ đọc | dezon-pro | — |
 | `bid-pages` | 2 trang PHP render phía server: danh sách `/` và chi tiết `/du-an/{id}-{slug}/` | moi-thau | hợp đồng API bên dưới |
 | `bid-join` | Popup tham gia gói thầu + drawer "Thêm dự án" → `api/join.php`, `api/add.php` → email + Lark | moi-thau | `bid-pages` |
-| `bid-deploy` | Container `moi-thau-web` (cổng 8444) + DNS/Origin Rule Cloudflare | moi-thau | — |
+| `bid-deploy` | Vhost bid trong container vuathau-web + bản ghi DNS Cloudflare | moi-thau + vua-thau | — |
 
 Thứ tự: `bid-pages` + `bid-join` làm trên **file JSON mẫu đúng hợp đồng API** (`site/_sample.json`),
 song song `pro-bid-publish`; nối thật khi Pro deploy xong; `bid-deploy` cuối.
@@ -99,13 +99,14 @@ Bọc theo chuẩn Pro: `{"ok": true, "result": [ ... ]}`. Ngày dạng `yyyy-mm
 
 ## bid-deploy
 
-Container riêng `moi-thau-web` trên server Dezon (`deploy/docker-compose.yml`), không đụng vuathau.com.vn:
+Chạy chung container `vuathau-web` (repo `vua-thau`) trên server Dezon, cùng cổng 8443 sau Cloudflare, tách theo tên miền:
 
-- Dùng lại image `vuathau-web` (PHP 8.3 + Apache + msmtp) và `msmtprc` của nó; `deploy/apache.conf` thay cấu hình của image
-  (ServerName bid, rewrite `/du-an/…`, chặn file `_*`, chỉ nhận IP Cloudflare).
-- Repo clone ở `/opt/moi-thau`; `deploy/.env` (không commit) chứa `LARK_WEBHOOK`, `MAIL_TO`.
-- Cloudflare: bản ghi `A bid` trỏ cùng origin với `vuathau.com.vn` (Proxied) + Origin Rule `bid.vuathau.com.vn` → cổng **8444**.
-- Cập nhật trang: `git -C /opt/moi-thau pull` (site/ được mount, không cần khởi động lại).
+- Repo này clone ở `/opt/moi-thau`. `vua-thau/deploy/docker-compose.yml` mount `site/` thành `/var/www/bid` và
+  `deploy/apache-bid.conf` thành vhost `bid.vuathau.com.vn` (rewrite `/du-an/…`, chặn file `_*`, chỉ nhận IP Cloudflare);
+  `LARK_WEBHOOK`, `MAIL_TO` đọc từ `/opt/moi-thau/deploy/.env` (không commit, mẫu ở `.env.example`).
+- Cloudflare: bản ghi `A bid` (Proxied); Origin Rule có sẵn chuyển mọi request sang cổng 8443, không cần rule mới.
+- Cập nhật trang: `git -C /opt/moi-thau pull` (mount chỉ đọc, không cần khởi động lại).
+  Sửa `apache-bid.conf` hoặc `.env`: `cd /opt/vuathau/deploy && docker compose up -d --force-recreate`.
 
 ## Lệnh
 

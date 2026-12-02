@@ -48,5 +48,5 @@ Xem [.env.example](.env.example): `LARK_WEBHOOK` (bot nhóm Lark), `MAIL_TO` (ng
 
 ## Triển khai
 
-Container `moi-thau-web` trên server Dezon: [deploy/docker-compose.yml](deploy/docker-compose.yml) (cách chạy ghi ở đầu file),
-Cloudflare và các lưu ý ở [SPEC.md](SPEC.md) mục **bid-deploy**.
+Vhost [deploy/apache-bid.conf](deploy/apache-bid.conf) chạy trong container `vuathau-web` của repo `vua-thau`;
+bước cập nhật và Cloudflare ở [SPEC.md](SPEC.md) mục **bid-deploy**.
