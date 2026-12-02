@@ -25,7 +25,7 @@ function page_head(string $title, string $desc, string $path): void { ?>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="/bid.css?v=4">
+<link rel="stylesheet" href="/bid.css?v=5">
 </head>
 <body>
 <header class="hd">
