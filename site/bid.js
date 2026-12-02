@@ -7,7 +7,18 @@ const store = {
   del: k => { try { localStorage.removeItem(k); } catch {} },
 };
 
-$$('[data-open]').forEach(b => b.addEventListener('click', () => document.getElementById(b.dataset.open)?.showModal()));
+// Tham gia gói thầu phải đăng nhập trước: chưa đăng nhập thì mở popup Đăng nhập, xong tự mở lại popup tham gia (đã điền sẵn).
+let afterLogin = '';
+$$('[data-open]').forEach(b => b.addEventListener('click', () => {
+  const id = b.dataset.open;
+  if (id === 'join' && !store.get('vt-contractor')) {
+    afterLogin = id;
+    document.getElementById('login')?.showModal();
+    return;
+  }
+  document.getElementById(id)?.showModal();
+}));
+document.getElementById('login')?.addEventListener('close', () => { if (!store.get('vt-contractor')) afterLogin = ''; });
 $$('dialog').forEach(d => {
   $$('[data-close]', d).forEach(b => b.addEventListener('click', () => d.close()));
   d.addEventListener('click', e => { if (e.target === d) d.close(); });
@@ -57,7 +68,8 @@ $$('form[data-endpoint]').forEach(form => {
 
 // Đăng nhập theo bản thiết kế: chỉ tên + SĐT, không mật khẩu, lưu trên máy người xem để điền sẵn form tham gia.
 // <html data-logged> bật/tắt các phần [data-guest] / [data-member] (bid.css).
-function paintUser() {
+// force (vừa đăng nhập / đăng xuất): ghi đè ô tên, SĐT, email của form tham gia bằng tài khoản hiện tại.
+function paintUser(force = false) {
   const u = store.get('vt-contractor');
   document.documentElement.toggleAttribute('data-logged', !!u);
   $$('[data-user-name]').forEach(e => { e.textContent = u?.name || ''; });
@@ -65,7 +77,7 @@ function paintUser() {
   $$('[data-user-initial]').forEach(e => { e.textContent = u ? u.name.trim().split(/\s+/).pop()[0].toUpperCase() : ''; });
   $$('form[data-remember]').forEach(f => ['name', 'phone', 'email'].forEach(k => {
     const el = f.elements.namedItem(k);
-    if (u && el && !el.value) el.value = u[k] || '';
+    if (el && (force || (u && !el.value))) el.value = u?.[k] || '';
   }));
 }
 paintUser();
@@ -84,11 +96,13 @@ $$('form[data-login]').forEach(form => {
     store.set('vt-contractor', {name, phone: digits.replace(/(\d{4})(\d{3})(\d{3})/, '$1 $2 $3')});
     form.reset();
     form.closest('dialog').close();
-    paintUser();
+    paintUser(true);
+    if (afterLogin) document.getElementById(afterLogin)?.showModal();
+    afterLogin = '';
   });
 });
 $$('[data-logout]').forEach(b => b.addEventListener('click', () => {
   store.del('vt-contractor');
   b.closest('details').open = false;
-  paintUser();
+  paintUser(true);
 }));

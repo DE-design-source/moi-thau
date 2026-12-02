@@ -25,7 +25,7 @@ function page_head(string $title, string $desc, string $path): void { ?>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="/bid.css?v=5">
+<link rel="stylesheet" href="/bid.css?v=6">
 </head>
 <body>
 <header class="hd">
@@ -84,7 +84,7 @@ function page_foot(): void { ?>
     <p class="fine">Chưa cần mật khẩu. Lần đầu đăng nhập sẽ tự tạo tài khoản.</p>
   </form>
 </dialog>
-<script src="/bid.js?v=5" defer></script>
+<script src="/bid.js?v=6" defer></script>
 </body>
 </html>
 <?php }

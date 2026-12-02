@@ -172,9 +172,7 @@ img { max-width: 100%; }
 .box-hd { display: flex; align-items: center; gap: 12px; margin: 0 0 4px; padding-bottom: 16px; border-bottom: 1px solid var(--line-soft); font-size: 18px; font-weight: 800; }
 .box-hd .count { color: var(--faint); font-weight: 600; }
 .num { width: 28px; height: 28px; border-radius: 50%; background: var(--navy); color: #FFFFFF; display: grid; place-items: center; font-size: 14px; font-weight: 800; flex-shrink: 0; }
-.box-info { padding: 12px 20px 6px; border-radius: 12px; }
-.box-info .box-hd { font-size: 16px; padding-bottom: 8px; margin-bottom: 2px; }
-.box-info .num { width: 22px; height: 22px; font-size: 12px; }
+.box-info { padding-bottom: 12px; }
 .box > .na { margin: 12px 0 0; font-size: 14px; }
 .grp { display: block; font-size: 11px; font-weight: 700; letter-spacing: .08em; color: var(--link); text-transform: uppercase; padding-top: 8px; }
 .grp-sep { padding-top: 10px; margin-top: 6px; border-top: 1px dashed var(--line); }
