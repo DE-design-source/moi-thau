@@ -13,6 +13,13 @@ const PRICES = ['duoi-800tr' => ['Dưới 800 triệu', 0, 8e8], '800tr-2ty' => 
 // Gốc API của Pro (env PRO_API để trỏ nơi khác).
 function pro_api(): string { return rtrim(getenv('PRO_API') ?: 'https://pro.dezon.vn/api/v1', '/'); }
 
+// Ảnh Pro trả dạng "/files/..." (kho công khai của Pro) -> nối gốc của PRO_API; dạng khác thì bỏ.
+function pro_media(string $url): string {
+    if (!str_starts_with($url, '/files/')) return '';
+    $u = parse_url(pro_api());
+    return ($u['scheme'] ?? 'https') . '://' . ($u['host'] ?? 'pro.dezon.vn') . (isset($u['port']) ? ':' . $u['port'] : '') . $url;
+}
+
 function bids(): array {
     static $list;
     if ($list !== null) return $list;

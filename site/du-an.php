@@ -21,7 +21,7 @@ $target = $st === 'sap' ? opens_at($b) : closes_at($b);
 $cd = countdown($target);
 $v = fn($k) => ($b[$k] ?? '') !== '' ? h($b[$k]) : '<span class="na">Chưa có thông tin</span>';
 $date = fn($k) => vn_date($b[$k] ?? '') ?: 'Chưa xác định';
-$photos = $b['photos'] ?? [];
+$photos = array_values(array_filter(array_map(fn($p) => pro_media((string)($p['url'] ?? '')), $b['photos'] ?? [])));
 $files = $b['files'] ?? [];
 $canJoin = $st === 'dang';
 $join = $canJoin ? '<button class="ask" type="button" data-open="join">Tham gia để xem' . ICON_NEXT . '</button>' : '<span class="na">Đã đóng thầu</span>';
@@ -129,7 +129,7 @@ page_head($b['title'] . ' | Dự án mời thầu | Vua Thầu',
         <h2 class="box-hd"><span class="num">4</span>Hình ảnh đính kèm <span class="count">(<?= count($photos) ?>)</span></h2>
         <?php if ($photos): ?>
         <div class="photos">
-          <?php foreach ($photos as $p): ?><a href="<?= h($p['url']) ?>" target="_blank" rel="noopener"><img loading="lazy" src="<?= h($p['url']) ?>" alt="<?= h($p['caption'] ?? '') ?>"></a><?php endforeach ?>
+          <?php foreach ($photos as $i => $src): ?><a href="<?= h($src) ?>" target="_blank" rel="noopener"><img loading="lazy" src="<?= h($src) ?>" alt="<?= h($b['title'] . ' – ảnh ' . ($i + 1)) ?>"></a><?php endforeach ?>
         </div>
         <?php else: ?><p class="na">Chưa có hình ảnh đính kèm.</p><?php endif ?>
       </section>

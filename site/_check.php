@@ -26,4 +26,5 @@ putenv('BID_SOURCE=' . __DIR__ . '/_sample.json');
 check(count(bids()) === 11 && bid(123)['title'] === 'Thiết kế Trường Cao đẳng Cơ Điện Hà Nội', 'đọc JSON mẫu');
 check(bid(999) === null, 'id không có');
 check(md("Ryan <at id=all></at> [x](http://e) **b** `c`") === "Ryan at id=all/at x(http://e) b c", "lọc lark_md");
+check(pro_media('/files/docs/a.jpg') === 'https://pro.dezon.vn/files/docs/a.jpg' && pro_media('img_v3_x') === '' && pro_media('https://x.vn/a.jpg') === '', 'đường dẫn ảnh Pro');
 echo "ok\n";
