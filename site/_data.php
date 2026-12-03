@@ -73,7 +73,7 @@ function desc_html(string $text): string {
     $out = ''; $inList = false;
     foreach (preg_split('/\R/u', trim($text)) as $line) {
         $line = trim($line);
-        $li = preg_match('/^[-•*]\s*(.+)$/u', $line, $m);
+        $li = preg_match('/^[-•*+]\s*(.+)$/u', $line, $m);
         if ($inList && !$li) { $out .= '</ul>'; $inList = false; }
         if ($line === '') continue;
         if ($li) { $out .= ($inList ? '' : '<ul>') . '<li>' . h($m[1]) . '</li>'; $inList = true; }

@@ -27,4 +27,5 @@ check(count(bids()) === 11 && bid(123)['title'] === 'Thiết kế Trường Cao 
 check(bid(999) === null, 'id không có');
 check(md("Ryan <at id=all></at> [x](http://e) **b** `c`") === "Ryan at id=all/at x(http://e) b c", "lọc lark_md");
 check(pro_media('/files/docs/a.jpg') === 'https://pro.dezon.vn/files/docs/a.jpg' && pro_media('img_v3_x') === '' && pro_media('https://x.vn/a.jpg') === '', 'đường dẫn ảnh Pro');
+check(desc_html("+ Tầng 1\n+ Tầng 2") === '<ul><li>Tầng 1</li><li>Tầng 2</li></ul>', 'gạch đầu dòng dấu +');
 echo "ok\n";
