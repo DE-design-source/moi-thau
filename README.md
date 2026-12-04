@@ -13,6 +13,7 @@ site/                 DocumentRoot của bid.vuathau.com.vn (PHP 8.3 thuần, kh
   api/join.php        POST  nhà thầu tham gia gói thầu
   api/add.php         POST  chủ đầu tư gửi dự án mới
   api/_notify.php     card Lark (LARK_WEBHOOK) + email (MAIL_TO)
+  api/_outbox.php     hàng chờ gửi lại card Lark / đăng ký Pro khi lỗi mạng; chạy CLI = gửi lại
   api/_lib.php        đọc JSON, chống spam 30 giây / IP, honeypot, gửi mail
   _data.php           đọc API Pro, cache 5 phút; hàm trạng thái, đếm ngược, định dạng
   _layout.php         header, footer, thẻ dự án
@@ -50,3 +51,12 @@ Xem [.env.example](.env.example): `LARK_WEBHOOK` (bot nhóm Lark), `MAIL_TO` (ng
 
 Vhost [deploy/apache-bid.conf](deploy/apache-bid.conf) chạy trong container `vuathau-web` của repo `vua-thau`;
 bước cập nhật và Cloudflare ở [SPEC.md](SPEC.md) mục **bid-deploy**.
+
+Hàng chờ gửi lại: container mount `/opt/moi-thau/data` (chủ uid 33) vào `/var/lib/moithau`, `.env` có
+`OUTBOX_DIR=/var/lib/moithau/outbox`, cron máy chủ `/etc/cron.d/moithau-outbox` chạy mỗi 2 phút:
+
+```bash
+docker exec -u www-data vuathau-web php /var/www/bid/api/_outbox.php
+```
+
+Job lỗi quá 3 ngày đổi đuôi `.json.dead` (không xoá). Log: lúc xếp hàng ở `docker logs vuathau-web`, lúc gửi lại ở `/var/log/moithau-outbox.log` (dòng `outbox:`).

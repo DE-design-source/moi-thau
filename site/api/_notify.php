@@ -1,8 +1,9 @@
 <?php
 // Dùng chung cho join.php / add.php: card Lark (theo mẫu card nhóm "Đăng ký thầu" của Dezon) + email.
-// Thành công khi ít nhất 1 kênh gửi được.
+// Thành công khi ít nhất 1 kênh gửi được; card Lark lỗi mạng thì vào hàng chờ gửi lại (_outbox.php) và vẫn tính là được.
 require __DIR__ . '/_lib.php';
 require __DIR__ . '/../_data.php';
+require __DIR__ . '/_outbox.php';
 
 // $fields: [nhãn => giá trị], giá trị rỗng bị bỏ, giá trị [chữ, url] thành link. Tự thêm "Nguồn: Vua Thầu" + thời gian.
 function notify(string $title, string $intro, array $fields, string $url, string $template, string $replyTo = ''): void {
@@ -33,10 +34,7 @@ function lark(string $title, string $template, string $md, string $url): bool {
     $body = json_encode(['msg_type' => 'interactive', 'card' => ['config' => ['wide_screen_mode' => true],
         'header' => ['template' => $template, 'title' => ['tag' => 'plain_text', 'content' => $title]],
         'elements' => $elements]], JSON_UNESCAPED_UNICODE);
-    $ctx = stream_context_create(['http' => ['method' => 'POST', 'timeout' => 5, 'ignore_errors' => true,
-        'header' => "Content-Type: application/json\r\n", 'content' => $body]]);
-    $r = json_decode((string)@file_get_contents($hook, false, $ctx), true);
-    return ($r['code'] ?? $r['StatusCode'] ?? -1) === 0;
+    return send_or_queue(['kind' => 'lark', 'body' => $body]);
 }
 
 function phone(array $f): string {
